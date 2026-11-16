@@ -1,1 +1,16 @@
 *.pdf
+# Maven
+target/
+# IntelliJ / VS Code / Eclipse
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+# Base H2 locale et logs
+*.db
+*.trace.db
+*.log
+# Système
+.DS_Store
