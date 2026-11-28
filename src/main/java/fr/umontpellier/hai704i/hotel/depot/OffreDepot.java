@@ -8,4 +8,6 @@ import fr.umontpellier.hai704i.hotel.domaine.Offre;
 public interface OffreDepot {
     List<Offre> toutes();
     Optional<Offre> parId(long id);
+    /** Les octets JPEG de la photo de la chambre de l'offre, s'il y en a une. */
+    Optional<byte[]> photo(long id);
 }

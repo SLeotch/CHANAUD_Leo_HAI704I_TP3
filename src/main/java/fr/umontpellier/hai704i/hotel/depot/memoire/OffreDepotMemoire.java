@@ -1,5 +1,8 @@
 package fr.umontpellier.hai704i.hotel.depot.memoire;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.stereotype.Repository;
@@ -24,4 +27,14 @@ public class OffreDepotMemoire implements OffreDepot {
     @Override public List<Offre> toutes() { return List.copyOf(offres.values()); }
 
     @Override public Optional<Offre> parId(long id) { return Optional.ofNullable(offres.get(id)); }
+
+    /** Les photos sont des fichiers du classpath : src/main/resources/photos/offre-{id}.jpg */
+    @Override
+    public Optional<byte[]> photo(long id) {
+        try (InputStream in = getClass().getResourceAsStream("/photos/offre-" + id + ".jpg")) {
+            return in == null ? Optional.empty() : Optional.of(in.readAllBytes());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 }
