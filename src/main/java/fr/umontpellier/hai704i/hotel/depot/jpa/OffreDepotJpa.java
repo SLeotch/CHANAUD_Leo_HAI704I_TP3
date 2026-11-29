@@ -14,7 +14,7 @@ import fr.umontpellier.hai704i.hotel.domaine.Offre;
 
 /** A8 : la 2e réalisation de OffreDepot, en base H2. Utilisée par défaut (sauf avec le profil "memoire"). */
 @Repository
-@Profile("!memoire")
+@Profile("!memoire & !mysql")
 public class OffreDepotJpa implements OffreDepot {
 
     private final OffreJpaRepository repo;

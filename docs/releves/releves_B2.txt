@@ -1,0 +1,17 @@
+=== 1) l'hôtel démarre sur MySQL
+
+=== 2) on réserve l'offre 2 du 2027-02-01 au 2027-02-03
+réservation créée : r-9ab60b68
+
+=== 3) on arrête l'hôtel, puis MySQL
+MySQL est arrêté
+
+=== 4) on relance MySQL, puis l'hôtel
+
+=== 5) la réservation r-9ab60b68 est toujours là
+HTTP/1.1 200 
+ETag: "1"
+{"id":"r-9ab60b68","agence":"AG-SOLEIL","offreId":2,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-02-01","depart":"2027-02-03","prixTotal":278.0,"devise":"EUR","liens":{"offre":"http://localhost:8081/api/v1/offres/2","self":"http://localhost:8081/api/v1/reservations/r-9ab60b68"}}
+
+=== 6) on l'annule pour pouvoir relancer le script, et on arrête l'hôtel
+DELETE -> 204

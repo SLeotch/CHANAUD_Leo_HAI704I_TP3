@@ -1,0 +1,15 @@
+=== D1) 1re lecture : 200, avec l'image dans le corps
+HTTP/1.1 200 
+Cache-Control: max-age=86400, public
+ETag: "63a3e653098b704f1e4c85e6a8ff145fdac33606eb90b2137a164bbb15f1f1e8"
+Content-Type: image/jpeg
+Content-Length: 11477
+
+=== D1) même lecture avec If-None-Match: <ETag> : 304, plus de corps
+HTTP/1.1 304 
+ETag: "63a3e653098b704f1e4c85e6a8ff145fdac33606eb90b2137a164bbb15f1f1e8"
+Cache-Control: max-age=86400, public
+
+=== D2) mesure : octets reçus et temps moyen sur 50 requêtes
+sans condition (200)         corps :  11477 octets   temps moyen : 2.98 ms
+avec If-None-Match (304)     corps :      0 octets   temps moyen : 2.59 ms

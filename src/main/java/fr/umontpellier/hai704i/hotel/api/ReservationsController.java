@@ -7,6 +7,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.http.ProblemDetail;
 import fr.umontpellier.hai704i.hotel.api.vue.DemandeReservation;
 import fr.umontpellier.hai704i.hotel.api.vue.ReservationVue;
 import fr.umontpellier.hai704i.hotel.domaine.Reservation;
@@ -25,6 +31,18 @@ public class ReservationsController {
     public ReservationsController(ReservationService service) { this.service = service; }
 
     /** Créer. 201 + Location la première fois ; 200 (sans rien créer) si la même Idempotency-Key revient. */
+    @Operation(summary = "Créer une réservation (clé d'agence + Idempotency-Key obligatoires)")
+    @ApiResponse(responseCode = "201", description = "Réservation créée",
+            headers = { @Header(name = "Location", description = "adresse de la réservation"),
+                        @Header(name = "ETag", description = "version de la réservation, ex. \"1\"") })
+    @ApiResponse(responseCode = "200", description = "Rejeu de la même Idempotency-Key : la même réservation, rien de créé",
+            headers = @Header(name = "Location", description = "adresse de la réservation déjà créée"))
+    @ApiResponse(responseCode = "400", description = "JSON illisible, champ manquant ou Idempotency-Key absente", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "401", description = "Clé d'agence absente ou inconnue (avec WWW-Authenticate)",
+            headers = @Header(name = "WWW-Authenticate", description = "Bearer realm=\"hotel\""), content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Chambre déjà réservée sur ces dates", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "415", description = "Corps qui n'est pas du JSON", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Offre inexistante, dates inversées ou hors disponibilité", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ReservationVue> creer(@RequestHeader(value = "Authorization", required = false) String auth,
                                                 @RequestHeader("Idempotency-Key") String cle,
@@ -58,6 +76,10 @@ public class ReservationsController {
     }
 
     /** Annuler : 204 la première fois, 404 ensuite (elle n'existe plus). */
+    @Operation(summary = "Annuler une réservation")
+    @ApiResponse(responseCode = "204", description = "Annulée (pas de corps)")
+    @ApiResponse(responseCode = "401", description = "Clé d'agence absente ou inconnue", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Réservation inconnue ou déjà annulée", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> annuler(@RequestHeader(value = "Authorization", required = false) String auth,
                                         @PathVariable String id) {

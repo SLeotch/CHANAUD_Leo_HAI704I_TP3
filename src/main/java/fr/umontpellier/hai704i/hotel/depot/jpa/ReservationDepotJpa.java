@@ -9,7 +9,7 @@ import fr.umontpellier.hai704i.hotel.domaine.Reservation;
 
 /** A8 : la 2e réalisation de ReservationDepot, en base H2. Traduit Reservation <-> ReservationEntite. */
 @Repository
-@Profile("!memoire")
+@Profile("!memoire & !mysql")
 public class ReservationDepotJpa implements ReservationDepot {
 
     private final ReservationJpaRepository repo;

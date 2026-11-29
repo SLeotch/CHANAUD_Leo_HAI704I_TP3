@@ -2,16 +2,23 @@ package fr.umontpellier.hai704i.hotel.api;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.http.ProblemDetail;
 import fr.umontpellier.hai704i.hotel.api.vue.OffreVue;
 import fr.umontpellier.hai704i.hotel.api.vue.PageVue;
 import fr.umontpellier.hai704i.hotel.service.OffreService;
@@ -40,6 +47,12 @@ public class OffresController {
     }
 
     /** GET /api/v1/offres/{id} : 200, ou 404 si inconnue. */
+    @Operation(summary = "Consulter une offre")
+    @ApiResponse(responseCode = "200", description = "L'offre")
+    @ApiResponse(responseCode = "404", description = "Offre inconnue",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "400", description = "Identifiant mal formé (pas un nombre)",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/{id}")
     public OffreVue une(@PathVariable long id) {
         return OffreVue.depuis(service.une(id), base());
@@ -55,10 +68,14 @@ public class OffresController {
                                         @RequestHeader(value = "If-None-Match", required = false) String siDifferent) {
         byte[] octets = service.photo(id);
         String etag = "\"" + empreinte(octets) + "\"";
+        // Bonus D : une photo de chambre ne change presque jamais -> le client peut la garder 1 jour sans redemander.
+        // Après ce délai il revalide avec If-None-Match, et reçoit un 304 sans corps si elle n'a pas changé.
+        CacheControl cache = CacheControl.maxAge(Duration.ofDays(1)).cachePublic();
         if (etag.equals(siDifferent)) {
-            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).build();
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(cache).build();
         }
         return ResponseEntity.ok()
+                .cacheControl(cache)
                 .contentType(MediaType.IMAGE_JPEG)
                 .contentLength(octets.length)
                 .eTag(etag)
