@@ -18,7 +18,15 @@ public class ReservationDepotMemoire implements ReservationDepot {
 
     @Override public Optional<Reservation> parId(String id) { return Optional.ofNullable(reservations.get(id)); }
 
+    @Override public Optional<Reservation> parCle(String agence, String cle) {
+        return reservations.values().stream()
+                .filter(r -> r.agence().equals(agence) && r.cle().equals(cle))
+                .findFirst();
+    }
+
     @Override public List<Reservation> pourOffre(long offreId) {
         return reservations.values().stream().filter(r -> r.offreId() == offreId).toList();
     }
+
+    @Override public void supprimer(String id) { reservations.remove(id); }
 }

@@ -36,6 +36,27 @@ public class GestionErreurs extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(statut).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(p);
     }
 
+    // ---- 401 : l'agence ne s'est pas (ou mal) présentée ----
+    @ExceptionHandler(AgenceNonAuthentifiee.class)
+    ResponseEntity<Object> nonAuthentifiee(AgenceNonAuthentifiee e) {
+        ResponseEntity<Object> r = probleme(HttpStatus.UNAUTHORIZED, "agence-non-authentifiee", "Agence non authentifiée", e.getMessage());
+        // La norme HTTP exige, avec un 401, l'en-tête qui dit COMMENT s'authentifier
+        return ResponseEntity.status(r.getStatusCode()).headers(r.getHeaders())
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer realm=\"hotel\"").body(r.getBody());
+    }
+
+    // ---- 412 : la condition If-Match envoyée par le client est fausse (quelqu'un a modifié entre-temps) ----
+    @ExceptionHandler(VersionPerimee.class)
+    ResponseEntity<Object> perimee(VersionPerimee e) {
+        return probleme(HttpStatus.PRECONDITION_FAILED, "version-perimee", "Précondition non satisfaite", e.getMessage());
+    }
+
+    // ---- 428 : modification sans If-Match ----
+    @ExceptionHandler(VersionManquante.class)
+    ResponseEntity<Object> manquante(VersionManquante e) {
+        return probleme(HttpStatus.PRECONDITION_REQUIRED, "if-match-obligatoire", "Précondition requise", e.getMessage());
+    }
+
     // ---- 400 : la requête elle-même est incohérente (critères de recherche) ----
     @ExceptionHandler(CriteresInvalides.class)
     ResponseEntity<Object> criteres(CriteresInvalides e) {

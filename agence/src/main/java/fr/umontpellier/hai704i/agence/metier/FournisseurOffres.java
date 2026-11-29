@@ -9,4 +9,8 @@ import java.util.List;
  */
 public interface FournisseurOffres {
     List<OffreHotel> chercher(String ville, LocalDate arrivee, LocalDate depart, Integer personnes);
+
+    /** cleIdempotence : la même clé renvoyée = la même réservation, jamais une deuxième. */
+    Confirmation reserver(long offreId, String nom, String prenom, LocalDate arrivee, LocalDate depart,
+                          String cleIdempotence);
 }
