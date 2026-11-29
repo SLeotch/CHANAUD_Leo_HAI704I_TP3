@@ -17,6 +17,11 @@
     </properties>
 
     <dependencies>
+        <!-- A7 : l'agence devient AUSSI un serveur (son API pour le comparateur) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
         <!-- RestClient et son Builder (piège 2 : depuis Spring Boot 4, il n'est plus dans le starter web) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -26,6 +31,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jackson</artifactId>
+        </dependency>
+        <!-- A8 : tests automatisés du métier (JUnit) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

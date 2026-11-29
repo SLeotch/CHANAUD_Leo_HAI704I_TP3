@@ -4,12 +4,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import fr.umontpellier.hai704i.hotel.depot.ReservationDepot;
 import fr.umontpellier.hai704i.hotel.domaine.Reservation;
 
-/** Échafaudage en mémoire, remplacé par JPA en A8. */
+/** Échafaudage en mémoire (A2 à A7). Depuis l'A8, utilisé seulement avec --spring.profiles.active=memoire */
 @Repository
+@Profile("memoire")
 public class ReservationDepotMemoire implements ReservationDepot {
 
     private final Map<String, Reservation> reservations = new ConcurrentHashMap<>();

@@ -6,4 +6,6 @@ import java.time.LocalDate;
 record DemandeJson(long offreId, String nom, String prenom, LocalDate arrivee, LocalDate depart) { }
 
 /** Ce que l'hôtel RENVOIE : on ne garde que les champs utiles, Jackson ignore les autres. */
-record ReservationJson(String id, long offreId, double prixTotal) { }
+record ReservationJson(String id, long offreId, Client client, LocalDate arrivee, LocalDate depart, double prixTotal) {
+    record Client(String nom, String prenom) { }
+}

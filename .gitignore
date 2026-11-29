@@ -14,3 +14,6 @@ target/
 *.log
 # Système
 .DS_Store
+# Base H2 (A8)
+donnees/
+*.mv.db

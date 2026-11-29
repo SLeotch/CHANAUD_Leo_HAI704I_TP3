@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -22,12 +20,12 @@ import fr.umontpellier.hai704i.agence.metier.FournisseurOffres;
 import fr.umontpellier.hai704i.agence.metier.HotelEnPanne;
 import fr.umontpellier.hai704i.agence.metier.HotelRefuse;
 import fr.umontpellier.hai704i.agence.metier.OffreHotel;
+import fr.umontpellier.hai704i.agence.metier.ReservationHotel;
 
 /**
- * Le transport : SEULE classe de l'agence qui parle HTTP à l'hôtel.
+ * Le transport : SEULE classe de l'agence qui parle HTTP à UN hôtel.
  * Elle traduit les exceptions de Spring en fautes de l'agence (HotelRefuse, HotelEnPanne).
  */
-@Component
 public class ClientHotel implements FournisseurOffres {
 
     private static final Logger log = LoggerFactory.getLogger(ClientHotel.class);
@@ -35,13 +33,12 @@ public class ClientHotel implements FournisseurOffres {
     private final RestClient client;
     private final String url;
 
-    /** Injection par constructeur : Spring fournit le Builder et lit l'URL et le délai dans application.properties. */
-    public ClientHotel(RestClient.Builder builder,
-                       @Value("${hotel.url}") String url,
-                       @Value("${hotel.delai-ms}") long delaiMs,
-                       @Value("${agence.cle}") String cleAgence) {
+    private final String nomHotel;
+
+    /** Un ClientHotel par hôtel : c'est ConfigClients qui les fabrique à partir de la liste configurée (A6). */
+    public ClientHotel(RestClient.Builder builder, String nomHotel, String url, Duration delai, String cleAgence) {
+        this.nomHotel = nomHotel;
         this.url = url;
-        Duration delai = Duration.ofMillis(delaiMs);
         this.client = builder
                 .baseUrl(url)
                 // l'agence se présente à chaque appel avec sa clé (A5) : Authorization: Bearer <cle>
@@ -51,6 +48,9 @@ public class ClientHotel implements FournisseurOffres {
                         .build(HttpClientSettings.defaults().withTimeouts(delai, delai)))
                 .build();
     }
+
+    @Override
+    public String nom() { return nomHotel; }
 
     @Override
     public List<OffreHotel> chercher(String ville, LocalDate arrivee, LocalDate depart, Integer personnes) {
@@ -66,13 +66,13 @@ public class ClientHotel implements FournisseurOffres {
                     .retrieve()
                     .toEntity(PageOffresJson.class);
 
-            log.info("{} a répondu {} ({})", url, reponse.getStatusCode().value(),
+            log.info("{} ({}) a répondu {} ({})", nomHotel, url, reponse.getStatusCode().value(),
                     reponse.getHeaders().getContentType());
 
             PageOffresJson page = reponse.getBody();
             if (page == null || page.elements() == null) return List.of();
             return page.elements().stream()
-                    .map(o -> new OffreHotel(o.id(), o.hotel(), o.ville(), o.etoiles(), o.lits(), o.prixNuit()))
+                    .map(o -> new OffreHotel(nomHotel, o.id(), o.hotel(), o.ville(), o.etoiles(), o.lits(), o.prixNuit()))
                     .toList();
 
         } catch (RestClientResponseException | ResourceAccessException e) {
@@ -99,6 +99,18 @@ public class ClientHotel implements FournisseurOffres {
                     adresse, reponse.getHeaders().getETag());
             return new Confirmation(r.id(), r.prixTotal(), adresse, reponse.getHeaders().getETag(), rejeu);
 
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            throw traduire(e);
+        }
+    }
+
+    @Override
+    public ReservationHotel reservation(String id) {
+        try {
+            ReservationJson r = client.get().uri("/api/v1/reservations/{id}", id).retrieve().body(ReservationJson.class);
+            String nom = r.client() == null ? null : r.client().nom();
+            String prenom = r.client() == null ? null : r.client().prenom();
+            return new ReservationHotel(r.id(), r.offreId(), nom, prenom, r.arrivee(), r.depart(), r.prixTotal());
         } catch (RestClientResponseException | ResourceAccessException e) {
             throw traduire(e);
         }

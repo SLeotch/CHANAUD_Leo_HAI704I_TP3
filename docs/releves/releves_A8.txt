@@ -1,0 +1,77 @@
+=== Démarrage : 2 hôtels (base H2 dans donnees/), puis 2 agences
+
+=== 1) parcours dans la CLI : recherche, détail de l'offre 4, réservation, rejeu, puis on la retrouve
+Comparateur d'hôtels (agences : soleil, evasion)
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Ville [Montpellier] : Arrivée (AAAA-MM-JJ) [2026-12-10] : Départ (AAAA-MM-JJ) [2026-12-12] : Personnes [2] : 8 offre(s), de la moins chère à la plus chère :
+   1)    97.90 EUR/nuit  soleil   hotel-a:1   Hôtel du Peyrou, 2 lit(s)
+   2)    97.90 EUR/nuit  soleil   hotel-b:1   Hôtel des Arceaux, 2 lit(s)
+   3)   111.25 EUR/nuit  evasion  hotel-a:1   Hôtel du Peyrou, 2 lit(s)
+   4)   111.25 EUR/nuit  evasion  hotel-b:1   Hôtel des Arceaux, 2 lit(s)
+   5)   152.90 EUR/nuit  soleil   hotel-a:2   Hôtel du Peyrou, 4 lit(s)
+   6)   152.90 EUR/nuit  soleil   hotel-b:2   Hôtel des Arceaux, 4 lit(s)
+   7)   173.75 EUR/nuit  evasion  hotel-a:2   Hôtel du Peyrou, 4 lit(s)
+   8)   173.75 EUR/nuit  evasion  hotel-b:2   Hôtel des Arceaux, 4 lit(s)
+N'ont pas répondu :
+  - soleil / hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+  - evasion / hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Numéro de l'offre [1] : Offre hotel-b:1 vendue par evasion
+  Hôtel des Arceaux (Montpellier, 3 étoiles)
+  2 lit(s), 111.25 EUR/nuit
+  du 2026-12-10 au 2026-12-12 : 2 nuit(s), 222.50 EUR au total
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Numéro de l'offre [1] : Nom [Chanaud] : Prénom [Leo] : Envoi à evasion (clé 785a4c9d-fbb7-4212-9168-e024cfc11989)...
+Réservation confirmée : hotel-b:r-a32163fd chez AG-EVASION, 222.5 EUR
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Envoi à evasion (clé 785a4c9d-fbb7-4212-9168-e024cfc11989)...
+Déjà enregistrée, rien de nouveau n'a été réservé : hotel-b:r-a32163fd chez AG-EVASION, 222.5 EUR
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Agence [evasion] : Référence [hotel-b:r-a32163fd] : Réservation hotel-b:r-a32163fd chez AG-EVASION
+  au nom de Leo Chanaud, du 2026-12-10 au 2026-12-12, 222.5 EUR
+
+1. Chercher des offres
+2. Voir une offre
+3. Réserver une offre
+4. Renvoyer la dernière réservation (même clé)
+5. Retrouver une réservation
+0. Quitter
+Choix [0] : Au revoir.
+
+=== 2) on arrête l'hôtel des Arceaux et on le relance
+
+=== 3) la réservation hotel-b:r-a32163fd est toujours là (lue depuis la base H2)
+Réservation hotel-b:r-a32163fd chez AG-EVASION
+  au nom de Leo Chanaud, du 2026-12-10 au 2026-12-12, 222.5 EUR
+
+=== Arrêt de tout

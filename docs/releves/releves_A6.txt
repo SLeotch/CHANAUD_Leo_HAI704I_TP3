@@ -1,0 +1,41 @@
+=== 1) hotel-a normal, hotel-b LENT, hotel-c ARRÊTÉ
+Recherche : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+2026-11-29T12:33:03.223Z  INFO 945 --- [agence] [onPool-worker-1] f.u.hai704i.agence.client.ClientHotel    : hotel-a (http://localhost:8081) a répondu 200 (application/json)
+3 hôtel(s) interrogé(s) en 2.1 s
+1 offre(s) trouvée(s)
+  [hotel-a] #2 | Hôtel du Peyrou (Montpellier, 3*) | 4 lit(s) | 139.00 EUR/nuit
+2 hôtel(s) sans réponse exploitable :
+  - hotel-b : hôtel en panne (DELAI_DEPASSE) : http://localhost:8082 n'a pas répondu à temps
+  - hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+Code rendu par l'agence : 200 OK (résultat partiel)
+
+=== 2) hotel-a normal, hotel-b répond 500, hotel-c ARRÊTÉ
+Recherche : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+2026-11-29T12:33:07.824Z  INFO 990 --- [agence] [onPool-worker-1] f.u.hai704i.agence.client.ClientHotel    : hotel-a (http://localhost:8081) a répondu 200 (application/json)
+3 hôtel(s) interrogé(s) en 0.2 s
+1 offre(s) trouvée(s)
+  [hotel-a] #2 | Hôtel du Peyrou (Montpellier, 3*) | 4 lit(s) | 139.00 EUR/nuit
+2 hôtel(s) sans réponse exploitable :
+  - hotel-b : hôtel en panne (ERREUR_SERVEUR) : http://localhost:8082 a répondu 500
+  - hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+Code rendu par l'agence : 200 OK (résultat partiel)
+
+=== 3) plus aucun hôtel debout (hotel-a pointé vers un port vide) : problème en amont
+Recherche : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+3 hôtel(s) interrogé(s) en 0.1 s
+0 offre(s) trouvée(s)
+3 hôtel(s) sans réponse exploitable :
+  - hotel-a : hôtel en panne (INJOIGNABLE) : http://localhost:8084 ne répond pas (ClosedChannelException)
+  - hotel-b : hôtel en panne (ERREUR_SERVEUR) : http://localhost:8082 a répondu 500
+  - hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+Code rendu par l'agence : 502 Bad Gateway (aucun hôtel n'a pu répondre : problème en amont)
+
+=== 4) tous les hôtels trop lents
+Recherche : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+3 hôtel(s) interrogé(s) en 2.0 s
+0 offre(s) trouvée(s)
+3 hôtel(s) sans réponse exploitable :
+  - hotel-a : hôtel en panne (DELAI_DEPASSE) : http://localhost:8084 n'a pas répondu à temps
+  - hotel-b : hôtel en panne (DELAI_DEPASSE) : http://localhost:8082 n'a pas répondu à temps
+  - hotel-c : hôtel en panne (DELAI_DEPASSE) : http://localhost:8083 n'a pas répondu à temps
+Code rendu par l'agence : 504 Gateway Timeout (aucun hôtel n'a répondu à temps : problème en amont)

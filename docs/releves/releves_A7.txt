@@ -1,0 +1,32 @@
+=== Démarrage : 2 hôtels (8081, 8082), 2 agences (8085 marge 10 %, 8086 marge 25 %)
+
+=== 1) le comparateur interroge les 2 agences : la même chambre à 2 prix
+Comparateur : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+8 offre(s), de la moins chère à la plus chère :
+     97.90 EUR/nuit | soleil     | hotel-a:1    | Hôtel du Peyrou, 2 lit(s)
+     97.90 EUR/nuit | soleil     | hotel-b:1    | Hôtel des Arceaux, 2 lit(s)
+    111.25 EUR/nuit | evasion    | hotel-a:1    | Hôtel du Peyrou, 2 lit(s)
+    111.25 EUR/nuit | evasion    | hotel-b:1    | Hôtel des Arceaux, 2 lit(s)
+    152.90 EUR/nuit | soleil     | hotel-a:2    | Hôtel du Peyrou, 4 lit(s)
+    152.90 EUR/nuit | soleil     | hotel-b:2    | Hôtel des Arceaux, 4 lit(s)
+    173.75 EUR/nuit | evasion    | hotel-a:2    | Hôtel du Peyrou, 4 lit(s)
+    173.75 EUR/nuit | evasion    | hotel-b:2    | Hôtel des Arceaux, 4 lit(s)
+Ce qui n'a pas répondu :
+  - soleil / hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+  - evasion / hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+
+=== 2) réservation depuis le comparateur, puis rejeu avec la même clé
+Réservation créée (201) -> hotel-b:r-77a293fd chez AG-EVASION, 222.5 EUR au total
+REJEU reconnu (200) -> hotel-b:r-77a293fd chez AG-EVASION, 222.5 EUR au total
+
+=== 3) on arrête l'agence AG-EVASION : le comparateur rend le reste
+Comparateur : Montpellier, du 2026-12-10 au 2026-12-12, 2 personne(s)
+3 offre(s), de la moins chère à la plus chère :
+     97.90 EUR/nuit | soleil     | hotel-a:1    | Hôtel du Peyrou, 2 lit(s)
+    152.90 EUR/nuit | soleil     | hotel-a:2    | Hôtel du Peyrou, 4 lit(s)
+    152.90 EUR/nuit | soleil     | hotel-b:2    | Hôtel des Arceaux, 4 lit(s)
+Ce qui n'a pas répondu :
+  - soleil / hotel-c : hôtel en panne (INJOIGNABLE) : http://localhost:8083 ne répond pas (ClosedChannelException)
+  - evasion : http://localhost:8086 ne répond pas (ClosedChannelException)
+
+=== Arrêt de tout
