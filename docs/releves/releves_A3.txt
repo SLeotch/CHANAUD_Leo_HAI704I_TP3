@@ -1,0 +1,380 @@
+Restructuré par IA avec mes données du terminal : 
+
+# Tests des réponses HTTP de l'API REST
+
+## 1. Code 201 – Création réussie d'une réservation
+
+**Contexte :** Création d'une réservation valide, utilisée comme référence pour les tests suivants.
+
+**Requête :**
+```http
+POST /api/v1/reservations
+```
+
+**Réponse :**
+```http
+HTTP/1.1 201 Created
+Location: http://localhost:8081/api/v1/reservations/r-40101ca2
+Content-Type: application/json
+```
+
+```json
+{
+  "id": "r-40101ca2",
+  "offreId": 1,
+  "client": {
+    "nom": "Chanaud",
+    "prenom": "Leo"
+  },
+  "arrivee": "2026-12-10",
+  "depart": "2026-12-12",
+  "prixTotal": 178.0,
+  "devise": "EUR",
+  "liens": {
+    "offre": "http://localhost:8081/api/v1/offres/1",
+    "self": "http://localhost:8081/api/v1/reservations/r-40101ca2"
+  }
+}
+```
+
+**Résultat :** Réservation créée avec succès. Deux nuits à 89 €, soit un montant total de 178 €.
+
+---
+
+## 2. Code 400 – Requêtes invalides
+
+### 2.1. Dates inversées dans la recherche
+
+**Requête :**
+```http
+GET /api/v1/offres?arrivee=2026-12-12&depart=2026-12-10
+```
+
+**Réponse :**
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "La date de départ (2026-12-10) doit être après la date d'arrivée (2026-12-12)",
+  "instance": "/api/v1/offres",
+  "status": 400,
+  "title": "Critères de recherche invalides",
+  "type": "https://hai704i.umontpellier.fr/probleme/criteres-invalides"
+}
+```
+
+### 2.2. Date mal formée
+
+**Requête :**
+```http
+GET /api/v1/offres?arrivee=pasunedate
+```
+
+**Réponse :**
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "La valeur 'pasunedate' n'est pas valide pour arrivee (format attendu pour une date : AAAA-MM-JJ)",
+  "instance": "/api/v1/offres",
+  "status": 400,
+  "title": "Paramètre mal formé",
+  "type": "https://hai704i.umontpellier.fr/probleme/parametre-mal-forme"
+}
+```
+
+### 2.3. Corps JSON illisible
+
+**Requête :**
+```http
+POST /api/v1/reservations
+Content-Type: application/json
+
+{"offreId": 1, "nom":
+```
+
+**Réponse :**
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Le corps de la requête n'est pas du JSON lisible (accolade manquante, virgule en trop, date mal écrite...)",
+  "instance": "/api/v1/reservations",
+  "status": 400,
+  "title": "Corps illisible",
+  "type": "https://hai704i.umontpellier.fr/probleme/corps-illisible"
+}
+```
+
+---
+
+## 3. Code 404 – Ressource inexistante
+
+### 3.1. Offre inconnue
+
+**Requête :**
+```http
+GET /api/v1/offres/99
+```
+
+**Réponse :**
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Aucune offre d'identifiant 99",
+  "instance": "/api/v1/offres/99",
+  "status": 404,
+  "title": "Offre inconnue",
+  "type": "https://hai704i.umontpellier.fr/probleme/offre-inconnue"
+}
+```
+
+### 3.2. Réservation inconnue
+
+**Requête :**
+```http
+GET /api/v1/reservations/r-inconnue
+```
+
+**Réponse :**
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Aucune réservation d'identifiant r-inconnue",
+  "instance": "/api/v1/reservations/r-inconnue",
+  "status": 404,
+  "title": "Réservation inconnue",
+  "type": "https://hai704i.umontpellier.fr/probleme/reservation-inconnue"
+}
+```
+
+### 3.3. URL inexistante
+
+**Requête :**
+```http
+GET /api/v1/chambres
+```
+
+**Réponse :**
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "No static resource api/v1/chambres.",
+  "instance": "/api/v1/chambres",
+  "status": 404,
+  "title": "Not Found",
+  "type": "https://hai704i.umontpellier.fr/probleme/not-found"
+}
+```
+
+---
+
+## 4. Code 405 – Méthode HTTP non autorisée
+
+**Contexte :** Tentative de suppression d'une offre alors que seule la méthode GET est disponible.
+
+**Requête :**
+```http
+DELETE /api/v1/offres/1
+```
+
+**Réponse :**
+```http
+HTTP/1.1 405 Method Not Allowed
+Allow: GET
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Method 'DELETE' is not supported.",
+  "instance": "/api/v1/offres/1",
+  "status": 405,
+  "title": "Method Not Allowed",
+  "type": "https://hai704i.umontpellier.fr/probleme/method-not-allowed"
+}
+```
+
+---
+
+## 5. Code 406 – Format de réponse non acceptable
+
+**Contexte :** Demande d'une photographie en JSON alors que le serveur ne propose que le format JPEG.
+
+**Requête :**
+```http
+GET /api/v1/offres/1/photo
+Accept: application/json
+```
+
+**Réponse :**
+```http
+HTTP/1.1 406 Not Acceptable
+Accept: image/jpeg
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Acceptable representations: [image/jpeg].",
+  "instance": "/api/v1/offres/1/photo",
+  "status": 406,
+  "title": "Not Acceptable",
+  "type": "https://hai704i.umontpellier.fr/probleme/not-acceptable"
+}
+```
+
+---
+
+## 6. Code 409 – Conflit avec l'état courant
+
+**Contexte :** Tentative de réservation d'une chambre déjà occupée sur une partie du séjour. Une première réservation a été créée du 10 au 12 décembre 2026.
+
+**Requête :**
+```http
+POST /api/v1/reservations
+Content-Type: application/json
+
+{
+  "offreId": 1,
+  "nom": "Dupont",
+  "prenom": "Marie",
+  "arrivee": "2026-12-11",
+  "depart": "2026-12-13"
+}
+```
+
+**Réponse :**
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "L'offre 1 est déjà réservée sur une partie du séjour du 2026-12-11 au 2026-12-13",
+  "instance": "/api/v1/reservations",
+  "status": 409,
+  "title": "Conflit avec l'état courant",
+  "type": "https://hai704i.umontpellier.fr/probleme/chambre-deja-reservee"
+}
+```
+
+---
+
+## 7. Code 415 – Type de contenu non supporté
+
+**Contexte :** Envoi d'un corps en texte brut alors que l'API attend du JSON.
+
+**Requête :**
+```http
+POST /api/v1/reservations
+Content-Type: text/plain
+
+je veux une chambre
+```
+
+**Réponse :**
+```http
+HTTP/1.1 415 Unsupported Media Type
+Accept: application/json
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "Content-Type 'text/plain' is not supported.",
+  "instance": "/api/v1/reservations",
+  "status": 415,
+  "title": "Unsupported Media Type",
+  "type": "https://hai704i.umontpellier.fr/probleme/unsupported-media-type"
+}
+```
+
+**Remarque :** Il existe un parallèle intéressant entre les codes 406 et 415 :
+- **406 :** Le client indique les formats qu'il accepte avec `Accept`. Le serveur répond `Accept: image/jpeg` pour préciser le format qu'il sait produire.
+- **415 :** Le client envoie un format non supporté avec `Content-Type`. Le serveur répond `Accept: application/json` pour indiquer le format qu'il sait lire.
+
+---
+
+## 8. Code 422 – Demande sémantiquement invalide
+
+### 8.1. Champs obligatoires manquants
+
+**Requête :**
+```http
+POST /api/v1/reservations
+Content-Type: application/json
+
+{
+  "offreId": 1,
+  "nom": "",
+  "arrivee": "2026-12-10"
+}
+```
+
+**Réponse :**
+```http
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "depart est obligatoire ; nom est obligatoire ; prenom est obligatoire",
+  "instance": "/api/v1/reservations",
+  "status": 422,
+  "title": "Demande invalide",
+  "type": "https://hai704i.umontpellier.fr/probleme/demande-invalide"
+}
+```
+
+### 8.2. Offre inexistante référencée dans le corps
+
+**Requête :**
+```http
+POST /api/v1/reservations
+Content-Type: application/json
+
+{
+  "offreId": 99,
+  ...
+}
+```
+
+**Réponse :**
+```http
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/problem+json
+```
+
+```json
+{
+  "detail": "L'offre 99 n'existe pas",
+  "instance": "/api/v1/reservations",
+  "status": 422,
+  "title": "Demande invalide",
+  "type": "https://hai704i.umontpellier.fr/probleme/demande-invalide"
+}
+```
