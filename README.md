@@ -75,7 +75,7 @@ Lancer les scripts depuis la racine, une fois les projets construits.
 | A2 | hôtel lancé, puis `curl -i "localhost:8081/api/v1/offres?ville=Montpellier&arrivee=2026-12-10&depart=2026-12-12&personnes=2"`, `curl -i localhost:8081/api/v1/offres/9`, `curl -s -D - -o photo.jpg localhost:8081/api/v1/offres/1/photo` | 200 + enveloppe, 404, image avec `Content-Type`, `Content-Length` et `ETag` |
 | A3 | hôtel lancé sur une base vide, puis `./a3_erreurs.sh` | 201 400 400 400 404 404 404 405 406 409 415 422 422, en problem+json |
 | A4 | hôtel lancé, puis `java -jar agence/target/agence-0.0.1-SNAPSHOT.jar --cli --spring.main.web-application-type=none` | les offres, ou `PANNE (INJOIGNABLE)` si l'hôtel est arrêté |
-| A5 | hôtel lancé, puis `./a5_reservations.sh` | 401 401 400 201 200 409 200 404 428 200 412 204 404 |
+| A5 | hôtel lancé, puis `./a5_reservations.sh` | 401 401 400 201 200 409 200 404 428 200 412 204 409 (depuis le bonus E) |
 | A6 | hôtel 8081 lancé, puis `./a6_pannes.sh` | 200 partiel (hôtel lent + arrêté), 200 partiel (500), 502, 504 |
 | A7 | `./a7_chaine.sh` (lance tout seul 2 hôtels et 2 agences) | même chambre à 97,90 € et 111,25 €, rejeu reconnu, agence arrêtée sans tout casser |
 | A8 | `mvn test` dans la racine et dans `agence/`, puis `./a8_bout_en_bout.sh` | tests verts ; réservation retrouvée après le redémarrage de l'hôtel |
@@ -113,6 +113,6 @@ Hôtel lancé, puis `./d_cache.sh` (utilise `curl` et `awk`). Sur la photo de l'
 
 ## Bonus E : hypermédia
 
-Hôtel lancé, agence construite, puis `./e_hypermedia.sh.` Une réservation a maintenant un statut (CONFIRMEE ou ANNULEE) et des liens qui dépendent de cet état : self et offre toujours, modifier (PUT) et annuler (DELETE) seulement si elle est confirmée. Une réservation annulée reste lisible, libère la chambre, et un 2e DELETE ou un PUT dessus répond 409. Pour finir, l'agence (--annuler) annule en suivant le lien annuler de la réservation, sans construire d'URI ; au 2e essai le lien a disparu. Trace : docs/releves/releves_E.txt.
+Hôtel lancé, agence construite, puis `./e_hypermedia.sh`. Une réservation a maintenant un statut (CONFIRMEE ou ANNULEE) et des liens qui dépendent de cet état : self et offre toujours, modifier (PUT) et annuler (DELETE) seulement si elle est confirmée. Une réservation annulée reste lisible, libère la chambre, et un 2e DELETE ou un PUT dessus répond 409. Pour finir, l'agence (--annuler) annule en suivant le lien annuler de la réservation, sans construire d'URI ; au 2e essai le lien a disparu. Trace : docs/releves/releves_E.txt.
 
 Attention : la réservation a une colonne de plus (annulee). Repartir d'une base vide : rm -rf donnees (H2) ou DROP DATABASE hotel_8081; (MySQL).
