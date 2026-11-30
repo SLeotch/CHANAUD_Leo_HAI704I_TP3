@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Les CONTRATS partages. Aucun code Java ecrit a la main ici :
+  seulement des fichiers .proto (dans src/main/proto/).
+  A chaque "mvn package", protoc lit ces fichiers et ENGENDRE les classes Java
+  dans target/generated-sources/ : on ne les modifie jamais, on ne les versionne pas.
+
+  hotel, agence et comparateur dependent de ce module ; lui ne depend d'aucun d'eux.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>fr.umontpellier.hai704i</groupId>
+    <artifactId>tp4-grpc</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>contrats</artifactId>
+
+  <dependencies>
+    <!-- pour les messages engendres -->
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-protobuf</artifactId>
+    </dependency>
+    <!-- pour les stubs (client) et la classe de base du service (serveur) -->
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-stub</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Le greffon qui appelle protoc. Sa configuration vient du parent Spring Boot. -->
+      <plugin>
+        <groupId>io.github.ascopes</groupId>
+        <artifactId>protobuf-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

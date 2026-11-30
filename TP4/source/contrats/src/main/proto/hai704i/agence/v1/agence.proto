@@ -1,0 +1,18 @@
+// =====================================================================
+//  Contrat de l'AGENCE (etape A5) - squelette a completer.
+//
+//  L'agence a son PROPRE contrat, distinct de celui de l'hotel :
+//  c'est lui que le comparateur utilise. Le comparateur ne connait pas
+//  le contrat de l'hotel.
+// =====================================================================
+syntax = "proto3";
+
+package hai704i.agence.v1;
+
+option java_package = "fr.umontpellier.hai704i.contrats.agence.v1";
+option java_multiple_files = true;
+
+// Le service de l'agence. Les methodes (dont la recherche en flux serveur)
+// seront ajoutees en A5.
+service ServiceAgence {
+}

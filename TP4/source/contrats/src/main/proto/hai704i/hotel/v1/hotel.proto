@@ -1,0 +1,21 @@
+// =====================================================================
+//  Contrat de l'HOTEL (etape A1) - squelette a completer.
+//
+//  Ce fichier est la "promesse" que l'hotel fait a ses clients (les agences) :
+//  quelles methodes il offre, et quels messages entrent et sortent.
+//  Maven le transforme en classes Java a chaque construction.
+// =====================================================================
+syntax = "proto3";
+
+// Le paquet PROTOBUF : le nom du service "sur le fil" (ce que voit Postman).
+// Le "v1" permet plus tard une v2 sans casser les anciens clients.
+package hai704i.hotel.v1;
+
+// Le paquet JAVA ou seront engendrees les classes.
+option java_package = "fr.umontpellier.hai704i.contrats.hotel.v1";
+// Une classe Java par message (plus lisible qu'une seule grosse classe).
+option java_multiple_files = true;
+
+// Le service de l'hotel. Les methodes (rpc) seront ajoutees en A1/A2/A3.
+service ServiceHotel {
+}

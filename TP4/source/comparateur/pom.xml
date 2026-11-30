@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Le COMPARATEUR : un client gRPC Java simple, SANS Spring, avec une CLI.
+  Il ne parle qu'aux agences et ne depend que du module "contrats".
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>fr.umontpellier.hai704i</groupId>
+    <artifactId>tp4-grpc</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>comparateur</artifactId>
+
+  <dependencies>
+    <dependency>
+      <groupId>fr.umontpellier.hai704i</groupId>
+      <artifactId>contrats</artifactId>
+    </dependency>
+    <!-- le transport reseau (HTTP/2) utilise par le canal gRPC -->
+    <dependency>
+      <groupId>io.grpc</groupId>
+      <artifactId>grpc-netty-shaded</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Fabrique un JAR executable : java -jar comparateur/target/comparateur-1.0.0.jar
+           (le greffon vient de Spring Boot, mais le comparateur n'utilise pas Spring) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>fr.umontpellier.hai704i.comparateur.Application</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
