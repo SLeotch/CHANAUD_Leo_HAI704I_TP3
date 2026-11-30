@@ -26,4 +26,4 @@ t "428 : modification sans If-Match"   -X PUT $URL -H "$SOLEIL" -H "$JSON" -d "$
 t "200 : modification avec le bon ETag" -X PUT $URL -H "$SOLEIL" -H 'If-Match: "1"' -H "$JSON" -d "$MODIF"
 t "412 : même modif avec l'ancien ETag" -X PUT $URL -H "$SOLEIL" -H 'If-Match: "1"' -H "$JSON" -d "$MODIF"
 t "204 : annulation"                   -X DELETE $URL -H "$SOLEIL"
-t "404 : 2e annulation"                -X DELETE $URL -H "$SOLEIL"
+t "409 : 2e annulation (déjà annulée)" -X DELETE $URL -H "$SOLEIL"

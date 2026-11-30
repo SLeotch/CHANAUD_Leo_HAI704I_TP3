@@ -1,6 +1,7 @@
 package fr.umontpellier.hai704i.agence.client;
 
 import java.net.SocketTimeoutException;
+import java.net.URI;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.HttpClientSettings;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.ResourceAccessException;
@@ -111,6 +113,24 @@ public class ClientHotel implements FournisseurOffres {
             String nom = r.client() == null ? null : r.client().nom();
             String prenom = r.client() == null ? null : r.client().prenom();
             return new ReservationHotel(r.id(), r.offreId(), nom, prenom, r.arrivee(), r.depart(), r.prixTotal());
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            throw traduire(e);
+        }
+    }
+
+    /**
+     * Bonus E : annuler en suivant les liens, sans construire d'URI.
+     * On relit la réservation à l'adresse donnée par l'hôtel (Location), et on suit son lien "annuler"
+     * avec la méthode qu'il indique. Pas de lien = l'hôtel dit que ce n'est plus possible : false.
+     */
+    @Override
+    public boolean annuler(String adresse) {
+        try {
+            ReservationJson r = client.get().uri(URI.create(adresse)).retrieve().body(ReservationJson.class);
+            ReservationJson.Lien lien = r.liens() == null ? null : r.liens().get("annuler");
+            if (lien == null) return false;
+            client.method(HttpMethod.valueOf(lien.methode())).uri(URI.create(lien.href())).retrieve().toBodilessEntity();
+            return true;
         } catch (RestClientResponseException | ResourceAccessException e) {
             throw traduire(e);
         }

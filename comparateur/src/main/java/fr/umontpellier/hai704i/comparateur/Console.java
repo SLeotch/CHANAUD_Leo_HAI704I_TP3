@@ -8,13 +8,16 @@ import java.util.Scanner;
 import java.util.UUID;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
  * A8 : la CLI. Elle ne fait que dialoguer avec l'utilisateur : aucune URL, aucun code HTTP ici,
  * tout ça est dans ClientAgence. Elle passe par le Comparateur pour tout le reste.
+ * Bonus F : en mode web (--spring.profiles.active=web), c'est InterfaceWeb qui remplace la console.
  */
 @Component
+@Profile("!web")
 public class Console implements ApplicationRunner {
 
     private final Comparateur comparateur;

@@ -44,7 +44,7 @@ public class ReservationService {
 
         Offre offre = verifier(offreId, arrivee, depart, null);
         Reservation r = new Reservation("r-" + UUID.randomUUID().toString().substring(0, 8), agence,
-                cleIdempotence, 1, offreId, nom, prenom, arrivee, depart, prix(offre, arrivee, depart));
+                cleIdempotence, 1, offreId, nom, prenom, arrivee, depart, prix(offre, arrivee, depart), false);
         reservations.enregistrer(r);
         return new Resultat(r, true);
     }
@@ -60,6 +60,7 @@ public class ReservationService {
     public synchronized Reservation modifier(String agence, String id, Integer versionAttendue, long offreId,
                                              String nom, String prenom, LocalDate arrivee, LocalDate depart) {
         Reservation actuelle = une(agence, id);
+        if (actuelle.annulee()) throw new ReservationDejaAnnulee(id);
         if (versionAttendue == null) throw new VersionManquante();
         if (versionAttendue != actuelle.version()) throw new VersionPerimee(versionAttendue, actuelle.version());
         if (offreId != actuelle.offreId())
@@ -71,10 +72,14 @@ public class ReservationService {
         return modifiee;
     }
 
-    /** Annuler : la réservation disparaît. La 2e fois, elle n'existe plus, donc 404 : même effet, code différent. */
+    /**
+     * Annuler (bonus E) : la réservation passe à l'état annulé, elle reste consultable mais libère la chambre.
+     * La 2e fois, elle est déjà annulée : 409. Même effet (elle est annulée), code différent.
+     */
     public synchronized void annuler(String agence, String id) {
-        une(agence, id);
-        reservations.supprimer(id);
+        Reservation r = une(agence, id);
+        if (r.annulee()) throw new ReservationDejaAnnulee(id);
+        reservations.enregistrer(r.annulation());
     }
 
     /** Les règles communes à la création et à la modification. idIgnore : la réservation qu'on modifie (elle ne se gêne pas elle-même). */
@@ -88,7 +93,7 @@ public class ReservationService {
             throw new DemandeInvalide("L'offre " + offreId + " n'est disponible que du "
                     + offre.dispoDu() + " au " + offre.dispoFin());
         boolean prise = reservations.pourOffre(offreId).stream()
-                .anyMatch(r -> !r.id().equals(idIgnore) && r.chevauche(arrivee, depart));
+                .anyMatch(r -> !r.annulee() && !r.id().equals(idIgnore) && r.chevauche(arrivee, depart));
         if (prise)
             throw new ChambreDejaReservee("L'offre " + offreId + " est déjà réservée sur une partie du séjour du "
                     + arrivee + " au " + depart);

@@ -24,20 +24,20 @@ Content-Type: application/problem+json
 
 ===== 201 : création
 HTTP/1.1 201 
-Location: http://localhost:8081/api/v1/reservations/r-55c20979
+Location: http://localhost:8081/api/v1/reservations/r-4e832fb4
 ETag: "1"
 Content-Type: application/json
 
-{"id":"r-55c20979","agence":"AG-SOLEIL","offreId":3,"client":{"nom":"Chanaud","prenom":"Leo"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","liens":{"self":"http://localhost:8081/api/v1/reservations/r-55c20979","offre":"http://localhost:8081/api/v1/offres/3"}}
+{"id":"r-4e832fb4","agence":"AG-SOLEIL","offreId":3,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","statut":"CONFIRMEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/3","methode":"GET"},"modifier":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"PUT"},"annuler":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"DELETE"}}}
 
 
 ===== 200 : rejeu de la même clé
 HTTP/1.1 200 
-Location: http://localhost:8081/api/v1/reservations/r-55c20979
+Location: http://localhost:8081/api/v1/reservations/r-4e832fb4
 ETag: "1"
 Content-Type: application/json
 
-{"id":"r-55c20979","agence":"AG-SOLEIL","offreId":3,"client":{"nom":"Chanaud","prenom":"Leo"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","liens":{"self":"http://localhost:8081/api/v1/reservations/r-55c20979","offre":"http://localhost:8081/api/v1/offres/3"}}
+{"id":"r-4e832fb4","agence":"AG-SOLEIL","offreId":3,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","statut":"CONFIRMEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/3","methode":"GET"},"modifier":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"PUT"},"annuler":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"DELETE"}}}
 
 
 ===== 409 : autre clé, même chambre
@@ -52,21 +52,21 @@ HTTP/1.1 200
 ETag: "1"
 Content-Type: application/json
 
-{"id":"r-55c20979","agence":"AG-SOLEIL","offreId":3,"client":{"nom":"Chanaud","prenom":"Leo"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","liens":{"self":"http://localhost:8081/api/v1/reservations/r-55c20979","offre":"http://localhost:8081/api/v1/offres/3"}}
+{"id":"r-4e832fb4","agence":"AG-SOLEIL","offreId":3,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-01-10","depart":"2027-01-12","prixTotal":118.0,"devise":"EUR","statut":"CONFIRMEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/3","methode":"GET"},"modifier":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"PUT"},"annuler":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"DELETE"}}}
 
 
 ===== 404 : une autre agence ne la voit pas
 HTTP/1.1 404 
 Content-Type: application/problem+json
 
-{"detail":"Aucune réservation d'identifiant r-55c20979","instance":"/api/v1/reservations/r-55c20979","status":404,"title":"Réservation inconnue","type":"https://hai704i.umontpellier.fr/probleme/reservation-inconnue"}
+{"detail":"Aucune réservation d'identifiant r-4e832fb4","instance":"/api/v1/reservations/r-4e832fb4","status":404,"title":"Réservation inconnue","type":"https://hai704i.umontpellier.fr/probleme/reservation-inconnue"}
 
 
 ===== 428 : modification sans If-Match
 HTTP/1.1 428 
 Content-Type: application/problem+json
 
-{"detail":"Modification refusée sans en-tête If-Match : relisez la réservation et renvoyez son ETag","instance":"/api/v1/reservations/r-55c20979","status":428,"title":"Précondition requise","type":"https://hai704i.umontpellier.fr/probleme/if-match-obligatoire"}
+{"detail":"Modification refusée sans en-tête If-Match : relisez la réservation et renvoyez son ETag","instance":"/api/v1/reservations/r-4e832fb4","status":428,"title":"Précondition requise","type":"https://hai704i.umontpellier.fr/probleme/if-match-obligatoire"}
 
 
 ===== 200 : modification avec le bon ETag
@@ -74,14 +74,14 @@ HTTP/1.1 200
 ETag: "2"
 Content-Type: application/json
 
-{"id":"r-55c20979","agence":"AG-SOLEIL","offreId":3,"client":{"nom":"Chanaud","prenom":"Leo"},"arrivee":"2027-01-10","depart":"2027-01-13","prixTotal":177.0,"devise":"EUR","liens":{"self":"http://localhost:8081/api/v1/reservations/r-55c20979","offre":"http://localhost:8081/api/v1/offres/3"}}
+{"id":"r-4e832fb4","agence":"AG-SOLEIL","offreId":3,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-01-10","depart":"2027-01-13","prixTotal":177.0,"devise":"EUR","statut":"CONFIRMEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/3","methode":"GET"},"modifier":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"PUT"},"annuler":{"href":"http://localhost:8081/api/v1/reservations/r-4e832fb4","methode":"DELETE"}}}
 
 
 ===== 412 : même modif avec l'ancien ETag
 HTTP/1.1 412 
 Content-Type: application/problem+json
 
-{"detail":"La réservation a été modifiée entre-temps (vous aviez la version 1, elle en est à la version 2) : relisez-la avant de la modifier","instance":"/api/v1/reservations/r-55c20979","status":412,"title":"Précondition non satisfaite","type":"https://hai704i.umontpellier.fr/probleme/version-perimee"}
+{"detail":"La réservation a été modifiée entre-temps (vous aviez la version 1, elle en est à la version 2) : relisez-la avant de la modifier","instance":"/api/v1/reservations/r-4e832fb4","status":412,"title":"Précondition non satisfaite","type":"https://hai704i.umontpellier.fr/probleme/version-perimee"}
 
 
 ===== 204 : annulation
@@ -89,9 +89,9 @@ HTTP/1.1 204
 
 
 
-===== 404 : 2e annulation
-HTTP/1.1 404 
+===== 409 : 2e annulation (déjà annulée)
+HTTP/1.1 409 
 Content-Type: application/problem+json
 
-{"detail":"Aucune réservation d'identifiant r-55c20979","instance":"/api/v1/reservations/r-55c20979","status":404,"title":"Réservation inconnue","type":"https://hai704i.umontpellier.fr/probleme/reservation-inconnue"}
+{"detail":"La réservation r-4e832fb4 est déjà annulée","instance":"/api/v1/reservations/r-4e832fb4","status":409,"title":"Conflit avec l'état courant","type":"https://hai704i.umontpellier.fr/probleme/reservation-annulee"}
 

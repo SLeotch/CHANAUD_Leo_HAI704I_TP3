@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{morceaux :: tete('Comparateur · échec')}"></head>
+<body>
+<header th:replace="~{morceaux :: bandeau}"></header>
+<main>
+    <article class="echec">
+        <p class="echec-titre">Échec</p>
+        <p th:text="${erreur}">l'agence ne répond pas</p>
+    </article>
+    <section th:replace="~{morceaux :: retrouver}"></section>
+    <p class="retour"><a href="/">← Nouvelle recherche</a></p>
+</main>
+</body>
+</html>

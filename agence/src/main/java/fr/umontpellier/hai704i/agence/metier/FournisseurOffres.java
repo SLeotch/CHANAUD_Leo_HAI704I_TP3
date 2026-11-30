@@ -19,4 +19,7 @@ public interface FournisseurOffres {
 
     /** A8 : relire une réservation déjà faite chez cet hôtel. */
     ReservationHotel reservation(String id);
+
+    /** Bonus E : annuler la réservation qui est à cette adresse, en suivant ses liens. false si l'hôtel ne le propose plus. */
+    boolean annuler(String adresse);
 }

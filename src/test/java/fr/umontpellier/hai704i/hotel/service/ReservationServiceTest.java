@@ -68,7 +68,15 @@ class ReservationServiceTest {
     void uneAgenceNeVoitPasLesReservationsDUneAutre() {
         Reservation r = service.reserver("AG-SOLEIL", "k1", 1, "Chanaud", "Leo", ARRIVEE, DEPART).reservation();
         assertThrows(ReservationIntrouvable.class, () -> service.une("AG-EVASION", r.id()));
+    }
+
+    @Test
+    void uneReservationAnnuleeResteVisibleEtLibereLaChambre() {
+        Reservation r = service.reserver("AG-SOLEIL", "k1", 1, "Chanaud", "Leo", ARRIVEE, DEPART).reservation();
         service.annuler("AG-SOLEIL", r.id());
-        assertThrows(ReservationIntrouvable.class, () -> service.une("AG-SOLEIL", r.id()));
+        assertTrue(service.une("AG-SOLEIL", r.id()).annulee());
+        assertThrows(ReservationDejaAnnulee.class, () -> service.annuler("AG-SOLEIL", r.id()));
+        // la chambre est de nouveau libre aux mêmes dates
+        service.reserver("AG-SOLEIL", "k2", 1, "Autre", "Client", ARRIVEE, DEPART);
     }
 }

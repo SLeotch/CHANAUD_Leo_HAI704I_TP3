@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{morceaux :: tete('Comparateur · réservation')}"></head>
+<body>
+<header th:replace="~{morceaux :: bandeau}"></header>
+
+<main>
+    <div class="fente"></div>
+    <!-- La réservation sort comme une carte-clé d'hôtel -->
+    <article class="carte">
+        <p class="tampon" th:classappend="${rejeu} ? 'rejeu' : (${retrouvee} ? 'retrouvee' : '')"
+           th:text="${rejeu} ? 'Déjà enregistrée' : (${retrouvee} ? 'Retrouvée' : 'Confirmée')">Confirmée</p>
+        <p class="carte-agence" th:text="${r.agence()}">AG-SOLEIL</p>
+        <h1 th:text="${r.hotel()}">Hôtel du Peyrou</h1>
+        <p class="carte-nom" th:text="${r.prenom()} + ' ' + ${r.nom()}">Leo Chanaud</p>
+        <div class="carte-dates">
+            <div><span>Arrivée</span><strong th:text="${r.arrivee()}">2026-12-10</strong></div>
+            <div class="fleche">→</div>
+            <div><span>Départ</span><strong th:text="${r.depart()}">2026-12-12</strong></div>
+        </div>
+        <p class="carte-prix" th:text="${#numbers.formatDecimal(r.prixTotal(), 1, 2, 'COMMA')} + ' €'">195,80 €</p>
+        <p class="carte-ref">Référence <strong th:text="${r.id()}">hotel-a:r-1a2b</strong></p>
+        <p class="discret" th:if="${rejeu}">La même demande a été renvoyée avec la même clé : l'hôtel l'a reconnue, rien de nouveau n'a été réservé.</p>
+        <p class="discret" th:if="${cle != null}">Clé d'idempotence : <code th:text="${cle}"></code></p>
+    </article>
+
+    <!-- Choix 4 de la CLI : comme si la réponse s'était perdue, on renvoie EXACTEMENT la même demande -->
+    <form th:if="${cle != null}" action="/reserver" method="post" class="rejouer">
+        <input type="hidden" name="agence" th:value="${agence}">
+        <input type="hidden" name="offre" th:value="${offre}">
+        <input type="hidden" name="nom" th:value="${r.nom()}">
+        <input type="hidden" name="prenom" th:value="${r.prenom()}">
+        <input type="hidden" name="arrivee" th:value="${r.arrivee()}">
+        <input type="hidden" name="depart" th:value="${r.depart()}">
+        <input type="hidden" name="cle" th:value="${cle}">
+        <button>↻ Renvoyer la même demande (même clé)</button>
+    </form>
+
+    <section th:replace="~{morceaux :: retrouver}"></section>
+    <p class="retour"><a href="/">← Nouvelle recherche</a></p>
+</main>
+</body>
+</html>

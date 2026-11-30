@@ -19,6 +19,7 @@ import fr.umontpellier.hai704i.agence.metier.ResultatRecherche;
  * ce Lanceur ne fait quelque chose que si on lance avec --cli (c'est ce que fait a6_pannes.sh).
  * Usage : java -jar target/agence-0.0.1-SNAPSHOT.jar --cli --spring.main.web-application-type=none [ville] [arrivee] [depart] [personnes]
  * Pour réserver en plus (A5) : --reserver=<idOffre> --hotel=<nom de l'hôtel> et éventuellement --cle=<clé>
+ * Bonus E : ajouter --annuler pour annuler ensuite en suivant le lien "annuler" (deux fois, pour voir le lien disparaître)
  */
 @Component
 public class Lanceur implements ApplicationRunner {
@@ -70,6 +71,11 @@ public class Lanceur implements ApplicationRunner {
                 Confirmation c = agence.reserver(hotel, offreId, "Chanaud", "Leo", arrivee, depart, cle);
                 System.out.println((c.rejeu() ? "REJEU reconnu : même réservation, rien de plus consommé -> " : "Réservation créée -> ")
                         + c.id() + " (" + c.prixTotal() + " EUR), version " + c.version() + ", adresse " + c.adresse());
+                if (args.containsOption("annuler"))
+                    for (int essai = 1; essai <= 2; essai++)
+                        System.out.println("Annulation " + essai + " : " + (agence.annuler(hotel, c.adresse())
+                                ? "lien \"annuler\" suivi, réservation annulée"
+                                : "plus de lien \"annuler\", l'hôtel ne le propose plus"));
             } catch (HotelRefuse e) {
                 System.out.println("REFUS : " + e.getMessage());
             } catch (HotelEnPanne | OffreInconnue e) {

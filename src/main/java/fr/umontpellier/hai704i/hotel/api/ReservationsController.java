@@ -75,11 +75,12 @@ public class ReservationsController {
         return ResponseEntity.ok().eTag(etag(r)).body(ReservationVue.depuis(r, base()));
     }
 
-    /** Annuler : 204 la première fois, 404 ensuite (elle n'existe plus). */
+    /** Annuler : 204 la première fois, 409 ensuite (elle est déjà annulée, bonus E). */
     @Operation(summary = "Annuler une réservation")
     @ApiResponse(responseCode = "204", description = "Annulée (pas de corps)")
     @ApiResponse(responseCode = "401", description = "Clé d'agence absente ou inconnue", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "404", description = "Réservation inconnue ou déjà annulée", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Réservation inconnue", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Réservation déjà annulée", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> annuler(@RequestHeader(value = "Authorization", required = false) String auth,
                                         @PathVariable String id) {

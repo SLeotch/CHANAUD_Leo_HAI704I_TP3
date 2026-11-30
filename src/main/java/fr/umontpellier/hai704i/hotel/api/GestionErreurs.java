@@ -85,6 +85,11 @@ public class GestionErreurs extends ResponseEntityExceptionHandler {
         return probleme(HttpStatus.CONFLICT, "chambre-deja-reservee", "Conflit avec l'état courant", e.getMessage());
     }
 
+    @ExceptionHandler(ReservationDejaAnnulee.class)
+    ResponseEntity<Object> dejaAnnulee(ReservationDejaAnnulee e) {
+        return probleme(HttpStatus.CONFLICT, "reservation-annulee", "Conflit avec l'état courant", e.getMessage());
+    }
+
     // ---- 422 : JSON bien formé, mais contenu inacceptable (règle métier) ----
     @ExceptionHandler(DemandeInvalide.class)
     ResponseEntity<Object> demande(DemandeInvalide e) {

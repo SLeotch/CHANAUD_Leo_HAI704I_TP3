@@ -20,17 +20,17 @@ public class ReservationDepotMysql implements ReservationDepot {
     private static final RowMapper<Reservation> LIGNE = (rs, i) -> new Reservation(rs.getString("id"),
             rs.getString("agence"), rs.getString("cle"), rs.getInt("numero_version"), rs.getLong("offre_id"),
             rs.getString("nom"), rs.getString("prenom"), rs.getDate("arrivee").toLocalDate(),
-            rs.getDate("depart").toLocalDate(), rs.getDouble("prix_total"));
+            rs.getDate("depart").toLocalDate(), rs.getDouble("prix_total"), rs.getBoolean("annulee"));
 
     public ReservationDepotMysql(JdbcTemplate sql) { this.sql = sql; }
 
     /** Créer OU remplacer (une modification garde le même id) : REPLACE INTO fait les deux en MySQL. */
     @Override
     public void enregistrer(Reservation r) {
-        sql.update("REPLACE INTO reservation (id, agence, cle, numero_version, offre_id, nom, prenom, arrivee, depart, prix_total) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        sql.update("REPLACE INTO reservation (id, agence, cle, numero_version, offre_id, nom, prenom, arrivee, depart, prix_total, annulee) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 r.id(), r.agence(), r.cle(), r.version(), r.offreId(), r.nom(), r.prenom(),
-                Date.valueOf(r.arrivee()), Date.valueOf(r.depart()), r.prixTotal());
+                Date.valueOf(r.arrivee()), Date.valueOf(r.depart()), r.prixTotal(), r.annulee());
     }
 
     @Override public Optional<Reservation> parId(String id) {

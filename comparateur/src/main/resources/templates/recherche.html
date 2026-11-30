@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{morceaux :: tete('Comparateur · recherche')}"></head>
+<body>
+<header th:replace="~{morceaux :: bandeau}"></header>
+
+<main>
+    <!-- Choix 1 de la CLI : chercher -->
+    <form action="/" method="get" class="recherche" id="recherche">
+        <input type="hidden" name="go" value="true">
+        <label>Ville <input name="ville" th:value="${ville}" required></label>
+        <label>Arrivée <input type="date" name="arrivee" th:value="${arrivee}" required></label>
+        <label>Départ <input type="date" name="depart" th:value="${depart}" required></label>
+        <label>Personnes <input type="number" name="personnes" min="1" th:value="${personnes}" required></label>
+        <button>Chercher</button>
+    </form>
+
+    <section class="tableau">
+        <div class="tableau-titre">
+            <span>Chambres disponibles</span>
+            <span th:if="${recherche != null}" th:text="${#lists.size(recherche.lignes())} + ' offre(s) · ' + ${nuits} + ' nuit(s)'">8 offres</span>
+        </div>
+
+        <div class="attente-msg">Les agences sont interrogées<span class="points">...</span></div>
+
+        <p th:if="${recherche == null}" class="vide">Lancez une recherche : les offres de toutes les agences s'afficheront ici, de la moins chère à la plus chère.</p>
+        <p th:if="${recherche != null and recherche.lignes().isEmpty()}" class="vide">Aucune offre pour ces critères.</p>
+
+        <!-- Choix 2 et 3 de la CLI : chaque ligne s'ouvre pour voir l'offre et la réserver -->
+        <th:block th:if="${recherche != null}">
+        <details th:each="l, i : ${recherche.lignes()}" class="rangee" th:style="'--i:' + ${i.index}">
+            <summary>
+                <span class="volet prix" th:text="${#numbers.formatDecimal(l.offre().prixNuit(), 1, 2, 'COMMA')} + ' €'">97,90 €</span>
+                <span class="volet agence" th:text="${l.agence()}">soleil</span>
+                <span class="volet hotel" th:text="${l.offre().hotel()}">Hôtel du Peyrou</span>
+                <span class="volet lits" th:text="${l.offre().lits()} + ' lit(s)'">2 lits</span>
+                <span class="volet id" th:text="${l.offre().id()}">hotel-a:1</span>
+            </summary>
+            <div class="fiche">
+                <div>
+                    <p class="etoiles" th:text="${#strings.repeat('★', l.offre().etoiles())}">★★★</p>
+                    <p><strong th:text="${l.offre().hotel()}">Hôtel</strong>, <span th:text="${l.offre().ville()}">Montpellier</span></p>
+                    <p th:text="${l.offre().lits()} + ' lit(s), ' + ${#numbers.formatDecimal(l.offre().prixNuit(), 1, 2, 'COMMA')} + ' € la nuit'"></p>
+                    <p>Du <span th:text="${arrivee}"></span> au <span th:text="${depart}"></span> :
+                        <strong th:text="${#numbers.formatDecimal(l.offre().prixNuit() * nuits, 1, 2, 'COMMA')} + ' € au total'">195,80 €</strong></p>
+                    <p class="discret">vendue par l'agence <span th:text="${l.agence()}"></span></p>
+                </div>
+                <form action="/reserver" method="post" class="reserver">
+                    <input type="hidden" name="agence" th:value="${l.agence()}">
+                    <input type="hidden" name="offre" th:value="${l.offre().id()}">
+                    <input type="hidden" name="arrivee" th:value="${arrivee}">
+                    <input type="hidden" name="depart" th:value="${depart}">
+                    <label>Nom <input name="nom" value="Chanaud" required></label>
+                    <label>Prénom <input name="prenom" value="Leo" required></label>
+                    <button>Réserver</button>
+                </form>
+            </div>
+        </details>
+        </th:block>
+
+        <!-- Défaillance partielle : ce qui n'a pas répondu est dit, pas caché -->
+        <div th:if="${recherche != null and !recherche.problemes().isEmpty()}" class="pannes">
+            <p class="pannes-titre">N'ont pas répondu</p>
+            <p th:each="p : ${recherche.problemes()}" class="panne" th:text="${p}">evasion : ne répond pas</p>
+        </div>
+    </section>
+
+    <section th:replace="~{morceaux :: retrouver}"></section>
+</main>
+
+<script>
+    // Pendant que le serveur interroge les agences, le tableau « tourne ». Aucun appel ici : le formulaire part tout seul.
+    document.getElementById('recherche').addEventListener('submit', () => document.body.classList.add('attente'));
+</script>
+</body>
+</html>

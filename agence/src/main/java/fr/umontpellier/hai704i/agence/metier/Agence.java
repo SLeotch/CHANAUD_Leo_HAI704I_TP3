@@ -63,6 +63,11 @@ public class Agence {
         return hotel(hotel).reservation(id);
     }
 
+    /** Bonus E : l'agence ne connaît que l'adresse renvoyée par l'hôtel, le reste vient des liens. */
+    public boolean annuler(String hotel, String adresse) {
+        return hotel(hotel).annuler(adresse);
+    }
+
     private FournisseurOffres hotel(String nom) {
         return hotels.stream().filter(x -> x.nom().equals(nom)).findFirst()
                 .orElseThrow(() -> new OffreInconnue("hôtel inconnu : " + nom));

@@ -2,11 +2,10 @@ Bonus C2 : description OpenAPI (/v3/api-docs) comparée au comportement réel (c
 
 AVANT correction (description engendrée brute, sans annotations) :
   POST   /api/v1/reservations       annoncé : 200            observé : 201, 200, 400, 401, 409, 415, 422
-  DELETE /api/v1/reservations/{id}  annoncé : 200            observé : 204, 401, 404
+  DELETE /api/v1/reservations/{id}  annoncé : 200            observé : 204, 401, 404 (depuis le bonus E : 409 au 2e DELETE)
   GET    /api/v1/offres/{id}        annoncé : 200 (*/*)      observé : 200 (application/json), 404 et 400 (application/problem+json)
 
 APRÈS correction (./c2_verification.sh) :
-
 === 1) GET /api/v1/offres/{id}
 annoncé : 200 404 400
 observé : 200 -> 200 | 404 -> 404 | 400 -> 400
@@ -23,5 +22,5 @@ observé : 201 -> 201 (en-têtes :Location ETag )
           422 (offre 99) -> 422
 
 === 3) DELETE /api/v1/reservations/{id}
-annoncé : 204 401 404
-observé : 401 -> 401 | 204 -> 204 | 404 -> 404
+annoncé : 204 401 404 409
+observé : 401 -> 401 | 204 -> 204 | 409 (déjà annulée) -> 409

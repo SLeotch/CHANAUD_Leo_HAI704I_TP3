@@ -1,0 +1,22 @@
+=== 1) création : réservation CONFIRMEE, avec les liens modifier et annuler
+{"id":"r-8468c0fa","agence":"AG-SOLEIL","offreId":2,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-02-10","depart":"2027-02-12","prixTotal":278.0,"devise":"EUR","statut":"CONFIRMEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-8468c0fa","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/2","methode":"GET"},"modifier":{"href":"http://localhost:8081/api/v1/reservations/r-8468c0fa","methode":"PUT"},"annuler":{"href":"http://localhost:8081/api/v1/reservations/r-8468c0fa","methode":"DELETE"}}}
+
+=== 2) on suit le lien annuler (DELETE) puis on relit : ANNULEE, plus que self et offre
+DELETE -> 204
+{"id":"r-8468c0fa","agence":"AG-SOLEIL","offreId":2,"client":{"prenom":"Leo","nom":"Chanaud"},"arrivee":"2027-02-10","depart":"2027-02-12","prixTotal":278.0,"devise":"EUR","statut":"ANNULEE","liens":{"self":{"href":"http://localhost:8081/api/v1/reservations/r-8468c0fa","methode":"GET"},"offre":{"href":"http://localhost:8081/api/v1/offres/2","methode":"GET"}}}
+2e DELETE -> 409 (déjà annulée)
+PUT sur une annulée -> 409
+
+=== 3) la chambre est de nouveau libre aux mêmes dates
+nouvelle réservation : http://localhost:8081/api/v1/reservations/r-acb7b1c1
+
+=== 4) l'agence annule en suivant les liens, sans construire d'URI
+Recherche : Montpellier, du 2027-02-10 au 2027-02-12, 2 personne(s)
+3 hôtel(s) interrogé(s) en 0.2 s
+1 offre(s) trouvée(s)
+2 hôtel(s) sans réponse exploitable :
+Code rendu par l'agence : 200 OK (résultat partiel)
+Réservation de l'offre #2 chez hotel-a avec la clé 30bdfad8-364f-4609-8052-3dfae4671725
+Réservation créée -> r-2425f17b (278.0 EUR), version "1", adresse http://localhost:8081/api/v1/reservations/r-2425f17b
+Annulation 1 : lien "annuler" suivi, réservation annulée
+Annulation 2 : plus de lien "annuler", l'hôtel ne le propose plus

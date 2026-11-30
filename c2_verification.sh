@@ -32,4 +32,4 @@ ID=$(echo "$R1" | grep -i '^location' | tr -d '\r' | sed 's|.*/||')
 
 echo; echo "=== 3) DELETE /api/v1/reservations/{id}"
 echo "annoncé : $(annonce delete /api/v1/reservations/{id})"
-echo "observé : 401 -> $(code -X DELETE $H/api/v1/reservations/$ID) | 204 -> $(code -X DELETE $H/api/v1/reservations/$ID -H "$SOLEIL") | 404 -> $(code -X DELETE $H/api/v1/reservations/$ID -H "$SOLEIL")"
+echo "observé : 401 -> $(code -X DELETE $H/api/v1/reservations/$ID) | 204 -> $(code -X DELETE $H/api/v1/reservations/$ID -H "$SOLEIL") | 409 (déjà annulée) -> $(code -X DELETE $H/api/v1/reservations/$ID -H "$SOLEIL")"

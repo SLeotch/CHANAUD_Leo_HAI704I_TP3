@@ -24,15 +24,16 @@ class ReservationEntite {
     private LocalDate arrivee;
     private LocalDate depart;
     private double prixTotal;
+    private boolean annulee;
 
     protected ReservationEntite() { }   // obligatoire pour JPA
 
     ReservationEntite(Reservation r) {
         id = r.id(); agence = r.agence(); cle = r.cle(); version = r.version(); offreId = r.offreId();
-        nom = r.nom(); prenom = r.prenom(); arrivee = r.arrivee(); depart = r.depart(); prixTotal = r.prixTotal();
+        nom = r.nom(); prenom = r.prenom(); arrivee = r.arrivee(); depart = r.depart(); prixTotal = r.prixTotal(); annulee = r.annulee();
     }
 
     Reservation versDomaine() {
-        return new Reservation(id, agence, cle, version, offreId, nom, prenom, arrivee, depart, prixTotal);
+        return new Reservation(id, agence, cle, version, offreId, nom, prenom, arrivee, depart, prixTotal, annulee);
     }
 }

@@ -1,0 +1,216 @@
+/* Bonus F : l'habillage. Un tableau d'affichage à volets (comme dans les gares) pour les offres,
+   une carte-clé d'hôtel pour la réservation. Tout est en CSS : aucune logique ici. */
+
+:root {
+    --nuit: #0e1424;
+    --panneau: #151d33;
+    --volet: #1d2742;
+    --ambre: #ffb648;
+    --creme: #f6eedc;
+    --encre: #1b1b1f;
+    --vert: #3ddc97;
+    --rouge: #ff5d5d;
+    --gris: #8a93ad;
+    --mono: "Space Mono", ui-monospace, monospace;
+    --titre: "Fraunces", Georgia, serif;
+}
+
+/* Transition douce entre les pages (navigateurs récents, sinon rien ne change) */
+@view-transition { navigation: auto; }
+.bandeau { view-transition-name: bandeau; }
+.guichet { view-transition-name: guichet; }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #1a2547 0%, var(--nuit) 60%);
+    color: var(--creme);
+    font-family: var(--mono);
+}
+
+main { max-width: 980px; margin: 0 auto; padding: 0 16px 48px; }
+a { color: var(--ambre); }
+.discret { color: var(--gris); font-size: .85rem; }
+code { font-size: .8rem; }
+
+/* ---------- En-tête ---------- */
+.bandeau {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    max-width: 980px; margin: 0 auto; padding: 28px 16px 20px;
+}
+.logo { font-family: var(--titre); font-weight: 800; font-size: 1.8rem; color: var(--creme); text-decoration: none; }
+.cle-logo { display: inline-block; color: var(--ambre); animation: balance 4s ease-in-out infinite; }
+@keyframes balance { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+.voyant {
+    display: inline-block; margin-left: 10px; padding: 4px 10px 4px 22px; position: relative;
+    border: 1px solid #2c3a63; border-radius: 99px; font-size: .8rem; color: var(--gris);
+}
+.voyant::before {
+    content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+    border-radius: 50%; background: var(--ambre); /* simple pastille : ce n'est pas un état en direct */
+}
+@keyframes clignote { 50% { opacity: .25; } }
+
+/* ---------- Formulaires ---------- */
+input, select, button { font: inherit; }
+input, select {
+    background: var(--nuit); color: var(--creme); border: 1px solid #2c3a63; border-radius: 8px; padding: 8px 10px;
+}
+input:focus, select:focus { outline: 2px solid var(--ambre); outline-offset: 1px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; color: var(--gris); text-transform: uppercase; }
+button {
+    background: var(--ambre); color: var(--encre); border: 0; border-radius: 8px; padding: 10px 18px;
+    font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+button:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255, 182, 72, .35); }
+button:active { transform: translateY(1px); }
+
+.recherche {
+    display: grid; grid-template-columns: 2fr 1.4fr 1.4fr 1fr auto; gap: 12px; align-items: end;
+    background: var(--panneau); padding: 18px; border-radius: 14px; margin-bottom: 22px;
+    animation: monte .5s ease-out both;
+}
+@keyframes monte { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- Le tableau à volets ---------- */
+.tableau {
+    background: #0a0f1c; border: 1px solid #222c4a; border-radius: 14px; padding: 16px;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .6);
+}
+.tableau-titre {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    color: var(--ambre); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; margin-bottom: 12px;
+}
+.vide { color: var(--gris); text-align: center; padding: 30px 10px; }
+
+.rangee { margin-bottom: 6px; perspective: 600px; }
+.rangee summary {
+    list-style: none; cursor: pointer;
+    display: grid; grid-template-columns: 7.5em 6.5em 1fr 6.5em 7.5em; gap: 4px;
+}
+.rangee summary::-webkit-details-marker { display: none; }
+
+/* chaque case tombe comme un volet, rangée après rangée */
+.volet {
+    padding: 10px 8px; border-radius: 4px; overflow: hidden;
+    /* la fente horizontale au milieu du volet, dessinée derrière le texte */
+    background-color: var(--volet);
+    background-image: linear-gradient(transparent 49%, rgba(0, 0, 0, .45) 49%, rgba(0, 0, 0, .45) 51%, transparent 51%);
+    white-space: nowrap; text-overflow: ellipsis; color: var(--creme);
+    transform-origin: top; animation: volet .55s cubic-bezier(.3, 1.6, .5, 1) both;
+    animation-delay: calc(var(--i) * 90ms);
+}
+.volet:nth-child(2) { animation-delay: calc(var(--i) * 90ms + 60ms); }
+.volet:nth-child(3) { animation-delay: calc(var(--i) * 90ms + 120ms); }
+.volet:nth-child(4) { animation-delay: calc(var(--i) * 90ms + 180ms); }
+.volet:nth-child(5) { animation-delay: calc(var(--i) * 90ms + 240ms); }
+@keyframes volet {
+    0% { transform: rotateX(-95deg); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: rotateX(0); }
+}
+.prix { color: var(--ambre); font-weight: 700; text-align: right; }
+.agence { text-transform: uppercase; color: var(--vert); }
+.id { color: var(--gris); font-size: .85rem; }
+.rangee:hover .volet { background-color: #26335a; }
+.rangee[open] .volet { background-color: #2d3c6a; }
+
+/* la fiche de l'offre se déplie sous la rangée */
+.fiche {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    background: var(--creme); color: var(--encre); border-radius: 0 0 10px 10px; padding: 16px 18px; margin-top: 2px;
+    animation: deplie .35s ease-out;
+}
+.fiche .discret { color: #6b6f7c; }
+@keyframes deplie { from { opacity: 0; transform: translateY(-10px) scaleY(.9); } }
+.etoiles { color: #d68a00; letter-spacing: .2em; margin: 0; }
+.reserver { display: flex; flex-direction: column; gap: 10px; }
+.reserver label { color: #6b6f7c; }
+.reserver input { background: #fff; color: var(--encre); border-color: #d9cfb8; }
+
+/* défaillance partielle */
+.pannes { margin-top: 14px; border-top: 1px dashed #3a466b; padding-top: 10px; }
+.pannes-titre { color: var(--rouge); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; }
+.panne {
+    margin: 6px 0; padding: 8px 10px 8px 30px; position: relative; background: rgba(255, 93, 93, .08);
+    border-left: 3px solid var(--rouge); font-size: .85rem; animation: monte .4s ease-out both .6s;
+}
+.panne::before {
+    content: "✕"; position: absolute; left: 10px; color: var(--rouge); animation: clignote 1s infinite;
+}
+
+/* pendant la recherche : le tableau "tourne" */
+.attente-msg { display: none; }
+.attente .attente-msg {
+    display: block; text-align: center; color: var(--ambre); padding: 26px; letter-spacing: .1em;
+}
+.attente .rangee, .attente .pannes, .attente .vide { animation: tourne .6s linear infinite; opacity: .4; }
+@keyframes tourne { 50% { transform: rotateX(80deg); } }
+.points { display: inline-block; animation: clignote .8s infinite; }
+
+/* ---------- La carte-clé ---------- */
+.fente {
+    width: min(420px, 100%); height: 10px; margin: 10px auto 0; border-radius: 10px;
+    background: #05080f; box-shadow: 0 2px 0 #2c3a63;
+}
+.carte {
+    width: min(400px, 100%); margin: -4px auto 26px; padding: 26px 24px 20px; position: relative;
+    background: linear-gradient(135deg, var(--creme), #e9dcc0); color: var(--encre);
+    border-radius: 0 0 18px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+    animation: sort .9s cubic-bezier(.2, .9, .3, 1.15) both;
+}
+@keyframes sort { from { transform: translateY(-110%); clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.carte h1 { font-family: var(--titre); font-size: 1.7rem; margin: 4px 0 8px; }
+.carte-agence { margin: 0; text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: #8b6a2b; }
+.carte-nom { margin: 0 0 14px; }
+.carte-dates { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-block: 1px dashed #c8b991; }
+.carte-dates span { display: block; font-size: .7rem; text-transform: uppercase; color: #8b6a2b; }
+.fleche { font-size: 1.3rem; animation: avance 1.5s ease-in-out infinite; }
+@keyframes avance { 50% { transform: translateX(5px); } }
+.carte-prix { font-family: var(--titre); font-size: 2.2rem; font-weight: 800; margin: 14px 0 4px; }
+.carte-ref { margin: 0 0 8px; font-size: .9rem; }
+.carte .discret { color: #6b6f7c; }
+
+/* le tampon, qui s'écrase sur la carte une fois qu'elle est sortie */
+.tampon {
+    position: absolute; right: 16px; top: 18px; margin: 0; padding: 4px 10px;
+    border: 3px solid var(--vert); color: #1c9c63; border-radius: 6px;
+    text-transform: uppercase; font-weight: 700; letter-spacing: .1em; transform: rotate(-8deg);
+    animation: tamponne .45s cubic-bezier(.5, 1.8, .5, 1) both .85s;
+}
+.tampon.rejeu { border-color: #e08b00; color: #c07200; }
+.tampon.retrouvee { border-color: #4c6fff; color: #3654d6; }
+@keyframes tamponne { from { opacity: 0; transform: rotate(-8deg) scale(2.4); } }
+
+.rejouer { text-align: center; margin-bottom: 26px; }
+.rejouer button { background: transparent; color: var(--ambre); border: 2px solid var(--ambre); }
+
+/* ---------- Échec ---------- */
+.echec {
+    border: 2px solid var(--rouge); background: rgba(255, 93, 93, .08); border-radius: 14px;
+    padding: 20px; margin: 10px 0 26px; animation: secoue .5s;
+}
+.echec-titre { color: var(--rouge); font-weight: 700; text-transform: uppercase; letter-spacing: .2em; margin-top: 0; }
+@keyframes secoue { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+/* ---------- Guichet « retrouver » ---------- */
+.guichet { background: var(--panneau); border-radius: 14px; padding: 16px 18px; margin-top: 22px; }
+.guichet h2 { font-family: var(--titre); font-size: 1.15rem; margin: 0 0 12px; }
+.ligne-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.ligne-form input { flex: 1; min-width: 200px; }
+.retour { text-align: center; }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 720px) {
+    .recherche { grid-template-columns: 1fr 1fr; }
+    .rangee summary { grid-template-columns: 6.5em 1fr; }
+    .rangee .lits, .rangee .id, .rangee .agence { display: none; }
+    .fiche { grid-template-columns: 1fr; }
+}
+
+/* Pour qui préfère moins d'animations */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

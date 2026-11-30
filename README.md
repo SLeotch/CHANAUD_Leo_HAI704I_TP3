@@ -38,6 +38,7 @@ java -jar target/demo-0.0.1-SNAPSHOT.jar --server.port=8082 "--hotel.nom=Hôtel 
 java -jar agence/target/agence-0.0.1-SNAPSHOT.jar                                         # AG-SOLEIL : 8085, marge 10 %
 java -jar agence/target/agence-0.0.1-SNAPSHOT.jar --server.port=8086 --agence.nom=AG-EVASION --agence.marge=0.25 --agence.cle=evasion2026
 java -jar comparateur/target/comparateur-0.0.1-SNAPSHOT.jar                               # la CLI
+java -jar comparateur/target/comparateur-0.0.1-SNAPSHOT.jar --spring.profiles.active=web  # ou l'interface web (bonus F) : 8090
 ```
 
 Un hôtel ou une agence de plus = la même commande avec un autre `--server.port`. On arrête un serveur avec Ctrl+C.
@@ -116,3 +117,9 @@ Hôtel lancé, puis `./d_cache.sh` (utilise `curl` et `awk`). Sur la photo de l'
 Hôtel lancé, agence construite, puis `./e_hypermedia.sh`. Une réservation a maintenant un statut (CONFIRMEE ou ANNULEE) et des liens qui dépendent de cet état : self et offre toujours, modifier (PUT) et annuler (DELETE) seulement si elle est confirmée. Une réservation annulée reste lisible, libère la chambre, et un 2e DELETE ou un PUT dessus répond 409. Pour finir, l'agence (--annuler) annule en suivant le lien annuler de la réservation, sans construire d'URI ; au 2e essai le lien a disparu. Trace : docs/releves/releves_E.txt.
 
 Attention : la réservation a une colonne de plus (annulee). Repartir d'une base vide : rm -rf donnees (H2) ou DROP DATABASE hotel_8081; (MySQL).
+
+## Bonus F : interface graphique
+
+Le comparateur a un 2e mode : `--spring.profiles.active=web` lance une interface web sur http://localhost:8090 à la place de la CLI. Elle propose le même parcours que la CLI de l'A8 : chercher, voir une offre (clic sur une ligne), réserver, renvoyer la même demande avec la même clé, retrouver une réservation. Les deux interfaces (`Console` et `InterfaceWeb`) appellent le même `Comparateur`, qui passe par `ClientAgence` : aucune des deux ne fait d'appel HTTP elle-même. Sans le profil `web`, la CLI marche comme avant.
+
+Pour la démo : construire les 3 projets, puis `./f_interface.sh`. Il lance 2 hôtels, 2 agences et l'interface web. Une 1re fois Entrée arrête l'agence evasion (pour montrer la défaillance partielle), une 2e fois tout s'arrête. Les pages sont faites avec Thymeleaf (`comparateur/src/main/resources/templates`) et les animations en CSS (`static/style.css`).

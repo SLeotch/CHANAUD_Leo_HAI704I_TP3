@@ -23,6 +23,7 @@ class AgenceTest {
             return new Confirmation("r-1", 200.0, null, "\"1\"", false);
         }
         public ReservationHotel reservation(String id) { return null; }
+        public boolean annuler(String adresse) { return false; }
     }
 
     private static Agence agence(FournisseurOffres... hotels) {

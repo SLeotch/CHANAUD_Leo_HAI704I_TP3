@@ -21,5 +21,6 @@ CREATE TABLE IF NOT EXISTS reservation (
     arrivee        DATE NOT NULL,
     depart         DATE NOT NULL,
     prix_total     DOUBLE NOT NULL,
+    annulee        BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (agence, cle)   -- une même clé d'idempotence ne peut pas créer deux réservations
 ) DEFAULT CHARSET = utf8mb4;
